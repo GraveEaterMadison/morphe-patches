@@ -18,20 +18,21 @@ import app.morphe.extension.shared.patches.components.ByteArrayFilterGroup;
 public final class DisableRenderNextPatch {
 
     /**
-     * Protobuf key of the StyleSheet extension (484616221) of the element properties,
-     * the stylesheet the CSS classes of the element are resolved with.
+     * Protobuf keys of every extension that leads Litho to resolve CSS classes natively.
+     * The conversion resolves CSS classes only with the id of a stylesheet,
+     * and the id comes only from these extensions:
+     * <ul>
+     *   <li>StyleSheet (484616221) of the element properties, the stylesheet of the element and its children.</li>
+     *   <li>The stylesheet (172034226) of the component properties, the stylesheet of a component
+     *       the app materializes from its template: the CSS classes are in the template, not in the element.</li>
+     *   <li>ClassProperties (503223997) of the element properties, the CSS classes of the element,
+     *       resolved with the stylesheet of a parent element.</li>
+     * </ul>
      */
-    private static final ByteArrayFilterGroup STYLE_SHEET = new ByteArrayFilterGroup(
+    private static final ByteArrayFilterGroup CSS = new ByteArrayFilterGroup(
             null,
-            new byte[]{(byte) 0xEA, (byte) 0x81, (byte) 0xD5, (byte) 0xB8, 0x0E}
-    );
-
-    /**
-     * Protobuf key of the ClassProperties extension (503223997) of the element properties,
-     * the CSS classes of the element.
-     */
-    private static final ByteArrayFilterGroup CLASS_PROPERTIES = new ByteArrayFilterGroup(
-            null,
+            new byte[]{(byte) 0xEA, (byte) 0x81, (byte) 0xD5, (byte) 0xB8, 0x0E},
+            new byte[]{(byte) 0x92, (byte) 0x8B, (byte) 0xA1, (byte) 0x90, 0x05},
             new byte[]{(byte) 0xEA, (byte) 0xEB, (byte) 0xD2, (byte) 0xFF, 0x0E}
     );
 
@@ -43,7 +44,7 @@ public final class DisableRenderNextPatch {
      * The stock app presents them with RenderNext, when the server enables it for the element.
      */
     private static boolean isStyledWithCss(byte[] element) {
-        return STYLE_SHEET.check(element).isFiltered() && CLASS_PROPERTIES.check(element).isFiltered();
+        return CSS.check(element).isFiltered();
     }
 
     /**
